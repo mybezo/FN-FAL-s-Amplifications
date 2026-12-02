@@ -1,5 +1,6 @@
 package ne.fnfal113.fnamplifications.machines.abstracts;
 
+import ne.fnfal113.fnamplifications.utils.SpeedHook;
 import io.github.thebusybiscuit.slimefun4.api.SlimefunAddon;
 import io.github.thebusybiscuit.slimefun4.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun4.api.items.ItemState;
@@ -69,6 +70,9 @@ public abstract class CMachine extends SlimefunItem implements InventoryBlock, E
         createPreset(this, getInventoryTitle(), this::constructMenu);
 
         addItemHandler(onBlockBreak());
+
+        // the speed is set in machine-speed.yml of the Slimefun fork
+        SpeedHook.register(getId());
     }
 
     @Nonnull
@@ -318,7 +322,10 @@ public abstract class CMachine extends SlimefunItem implements InventoryBlock, E
             MachineRecipe next = findNextRecipe(inv);
 
             if (next != null) {
-                processor.startOperation(b, new CraftingOperation(next));
+                // the duration follows the speed of machine-speed.yml (Slimefun fork)
+                processor.startOperation(b, new CraftingOperation(
+                    next.getInput(), next.getOutput(), SpeedHook.ticks(getId(), next.getTicks())
+                ));
             }
         }
     }
@@ -327,12 +334,14 @@ public abstract class CMachine extends SlimefunItem implements InventoryBlock, E
 
         if (isChargeable()) {
             int charge = getCharge(l);
+            // the energy per tick follows the speed, so the energy per item stays the same
+            int consumption = SpeedHook.scaleEnergy(getId(), getEnergyConsumption(), getCapacity());
 
-            if (charge < getEnergyConsumption()) {
+            if (charge < consumption) {
                 return false;
             }
 
-            setCharge(l, charge - getEnergyConsumption());
+            setCharge(l, charge - consumption);
             return true;
         } else {
             return true;

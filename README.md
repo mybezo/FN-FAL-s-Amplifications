@@ -48,6 +48,14 @@ Each major category has its own configurable settings.
 
 You can change them if you think they need balancing or for several reasons 
 
+### :zap: Machine speed (Slimefun fork)
+
+On the Slimefun fork with `machine-speed.yml` (or `/sf tick speed`) the speed of the machines is set there with a
+multiplier (`1` = default, `2` = twice as fast): the Electric Ingot Condenser, Compressor, Transformer, Recycler,
+Machine Downgrader, Block Breaker and the material generators. The energy per tick follows the speed, so the energy
+per product stays the same. The items are never changed (the lore still shows the configured tick rates).
+On a Slimefun without that feature the machines run at their normal speed.
+
 ### :running: Head over to SF Addon Community Server for feedbacks 
 <p>
   <a href="https://discord.gg/slimefun">

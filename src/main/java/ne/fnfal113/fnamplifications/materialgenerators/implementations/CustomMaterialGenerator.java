@@ -1,5 +1,6 @@
 package ne.fnfal113.fnamplifications.materialgenerators.implementations;
 
+import ne.fnfal113.fnamplifications.utils.SpeedHook;
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -89,6 +90,8 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
 
         FNAmplifications.getInstance().getConfigManager().initializeConfig(item.getItemId(), "tickrate" , tickRate, "material-gen-tickrate");
         Utils.setLoreByConfigValue(this.getItem(), this.getId(), "tickrate", "ticks", "&6", " ticks", "material-gen-tickrate");
+        // the speed is set in machine-speed.yml of the Slimefun fork
+        SpeedHook.register(getId());
 
         createPreset(this, getInventoryTitle(), blockMenuPreset -> {
             for (int i = 0; i < 9; i++) {
@@ -211,7 +214,8 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
                     }
 
                     // if config tickrate is set to 0 then do 1 tick rate else use config value
-                    if(progress >= (tickRate == 0 ? 1 : tickRate)) {
+                    // the ticks per product follow the speed of machine-speed.yml (Slimefun fork)
+                    if(progress >= SpeedHook.ticks(getId(), (tickRate == 0 ? 1 : tickRate))) {
                         progress = 0;
                         
                         // if generator condition is greater than 0, check

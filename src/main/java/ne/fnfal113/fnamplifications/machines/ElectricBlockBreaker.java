@@ -1,5 +1,6 @@
 package ne.fnfal113.fnamplifications.machines;
 
+import ne.fnfal113.fnamplifications.utils.SpeedHook;
 import io.github.thebusybiscuit.slimefun4.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun4.api.items.ItemState;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
@@ -133,6 +134,8 @@ public class ElectricBlockBreaker extends SlimefunItem implements InventoryBlock
         super(itemGroup, item, recipeType, recipe);
 
         FNAmplifications.getInstance().getConfigManager().initializeConfig(this.getId(), "tickrate", tickRate, "block-breaker-tickrate");
+        // the speed is set in machine-speed.yml of the Slimefun fork
+        SpeedHook.register(getId());
         setRate();
         Utils.setLoreByConfigValue(this.getItem(), this.getId(), "tickrate", "ticks", "&e", " ticks", "block-breaker-tickrate");
         addItemHandler(
@@ -263,7 +266,8 @@ public class ElectricBlockBreaker extends SlimefunItem implements InventoryBlock
                             + "/" + this.rate));
                     }
 
-                    if (progress >= this.rate) {
+                    // the ticks per block follow the speed of machine-speed.yml (Slimefun fork)
+                    if (progress >= SpeedHook.ticks(getId(), this.rate)) {
                         progress = 0;
                         if (cache.breakNaturally) {
                             targetBlock.breakNaturally(DUMMY_PICK);
@@ -367,12 +371,14 @@ public class ElectricBlockBreaker extends SlimefunItem implements InventoryBlock
 
         if (isChargeable()) {
             int charge = getCharge(l);
+            // the energy per tick follows the speed, so the energy per block stays the same
+            int consumption = SpeedHook.scaleEnergy(getId(), getEnergyConsumption(), getCapacity());
 
-            if (charge < getEnergyConsumption()) {
+            if (charge < consumption) {
                 return false;
             }
 
-            setCharge(l, charge - getEnergyConsumption());
+            setCharge(l, charge - consumption);
             return true;
         } else {
             return true;
