@@ -35,7 +35,10 @@ Addon supports Minecraft 1.21.x up to 26.x (requires Java 21 or newer)
 - **and more coming anytime soon!**
 
 ## :arrow_down: Download from build page with auto updates
-### [Download Official Jar](https://blob.build/project/FNAmplifications)
+### [Download the latest build of this fork](https://github.com/mybezo/FN-FAL-s-Amplifications/actions/workflows/auto-build.yml)
+Open a run and download the **FNAmplifications** artifact. It is made for the [mybezo Slimefun edition](https://github.com/mybezo/Slimefun4-Gugu).
+
+### [Download the original jar (without the machine speed support)](https://blob.build/project/FNAmplifications)
 
 ## ⏯️ Tutorial by Boomer_1 covering this addon
 More has changed since this video was released meaning more items and content since the past few months! 
@@ -48,9 +51,9 @@ Each major category has its own configurable settings.
 
 You can change them if you think they need balancing or for several reasons 
 
-### :zap: Machine speed (Slimefun fork)
+### :zap: Machine speed (mybezo Slimefun edition)
 
-On the Slimefun fork with `machine-speed.yml` (or `/sf tick speed`) the speed of the machines is set there with a
+On the [mybezo Slimefun edition](https://github.com/mybezo/Slimefun4-Gugu) with `machine-speed.yml` (or `/sf tick speed`) the speed of the machines is set there with a
 multiplier (`1` = default, `2` = twice as fast): the Electric Ingot Condenser, Compressor, Transformer, Recycler,
 Machine Downgrader, Block Breaker and the material generators. The energy per tick follows the speed, so the energy
 per product stays the same. The items are never changed (the lore still shows the configured tick rates).
