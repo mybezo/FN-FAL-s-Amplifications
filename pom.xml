@@ -22,7 +22,7 @@
     <url>https://github.com/FN-FAL113</url>
 
     <build>
-        <finalName>${project.name} v${project.version}</finalName>
+        <finalName>SF_${project.name} v${project.version}</finalName>
         <defaultGoal>clean package</defaultGoal>
         <sourceDirectory>${basedir}/src/main/java</sourceDirectory>
 

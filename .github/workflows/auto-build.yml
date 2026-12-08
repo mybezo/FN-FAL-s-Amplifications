@@ -38,5 +38,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FNAmplifications-${{ github.sha }}
-          path: 'target/FNAmplifications*.jar'
+          path: 'target/SF_FNAmplifications*.jar'
           if-no-files-found: error
