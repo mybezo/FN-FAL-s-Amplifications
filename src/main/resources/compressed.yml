@@ -1,0 +1,33 @@
+# Compressed Material Generator settings
+# A compressed generator combines several material generators into one.
+# It runs at the speed of the original generator (its tick rate in material-gen-tickrate.yml),
+# and every cycle produces as many items as the multiplier, as long as they fit into the chest.
+# A compressed generator never wears out, so it has no broken variant and needs no repair.
+#
+# Recipes (Compressor):
+#   x8  = 8 of the original generator
+#   x16 = 2 of the x8 generator
+#   x32 = 2 of the x16 generator
+#   x64 = 2 of the x32 generator
+#
+# Only the highest enabled multiplier is listed in the guide (FN Compressed Generators),
+# the lower multipliers are still craftable (click them in the recipe to view).
+#
+# Changes require a server restart.
+# Missing options are added automatically, existing values are kept.
+
+# Enable/disable all the compressed generators (off by default, set to true to turn them on)
+enabled: false
+
+# Enable/disable each multiplier.
+# Disabling a multiplier also disables all the multipliers above it,
+# because their recipes need the previous multiplier.
+multipliers:
+  x8: true
+  x16: true
+  x32: true
+  x64: true
+
+# Enable/disable the compressed versions (all multipliers) of each generator.
+# The generators are added to this list automatically on the first start with the module on.
+generators: {}

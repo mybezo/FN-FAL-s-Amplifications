@@ -74,6 +74,12 @@ public class FNAmpItems {
             new CustomItemStack(Material.GOLD_BLOCK,
                     "&eFN Material Generators Upgrades"));
 
+    public static final SubItemGroup COMPRESSED_GENERATORS = new SubItemGroup(
+            new NamespacedKey(FNAmplifications.getInstance(), "COMPRESSED_GENERATORS"),
+            FN_MAIN_GROUP,
+            new CustomItemStack(Material.DIAMOND_BLOCK,
+                    "&eFN Compressed Generators"));
+
     public static final SubItemGroup SOLAR_GENERATORS = new SubItemGroup(
             new NamespacedKey(FNAmplifications.getInstance(), "SOLAR_GENERATORS"),
             FN_MAIN_GROUP,
