@@ -2,7 +2,6 @@ package ne.fnfal113.fnamplifications.materialgenerators.implementations;
 
 import ne.fnfal113.fnamplifications.utils.SpeedHook;
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import java.util.HashMap;
@@ -56,15 +55,9 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
 
     private final int sfTickerDelay = Slimefun.getTickerTask().getTickRate();
 
-    private final boolean breakOverTime;
+    private final boolean breakOverTime = FNAmplifications.getInstance().getConfig().getBoolean("Enable-Mat-Gen-Break-Over-Time", true);
 
-    private final boolean dropBrokenVariantOnBreak;
-
-    // how many items a finished cycle produces (more than 1 for a compressed generator)
-    private final int multiplier;
-
-    // the id whose tick rate and speed this generator uses: its own, or the original of a compressed one
-    private final String rateId;
+    private final boolean dropBrokenVariantOnBreak = FNAmplifications.getInstance().getConfig().getBoolean("Enable-Mat-Gen-Broken-Drop", true);
 
     private static final CustomItemStack NOT_GENERATING = new CustomItemStack(Material.RED_STAINED_GLASS_PANE,
             "&cNot Generating",
@@ -93,35 +86,12 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
 
     @ParametersAreNonnullByDefault
     public CustomMaterialGenerator(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe, int tickRate) {
-        this(itemGroup, item, recipeType, recipe, tickRate, null, 1);
-    }
-
-    /**
-     * Creates the compressed version of a generator: it runs at the speed of {@code base}, produces
-     * {@code multiplier} items per cycle and does not wear out.
-     */
-    @ParametersAreNonnullByDefault
-    protected CustomMaterialGenerator(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe,
-                                      CustomMaterialGenerator base, int multiplier) {
-        this(itemGroup, item, recipeType, recipe, 0, base, multiplier);
-    }
-
-    private CustomMaterialGenerator(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe,
-                                    int tickRate, @Nullable CustomMaterialGenerator base, int multiplier) {
         super(itemGroup, item, recipeType, recipe);
 
-        this.multiplier = multiplier;
-        this.rateId = base == null ? item.getItemId() : base.getId();
-        // a compressed generator never wears out and has no broken variant
-        this.breakOverTime = base == null && FNAmplifications.getInstance().getConfig().getBoolean("Enable-Mat-Gen-Break-Over-Time", true);
-        this.dropBrokenVariantOnBreak = base == null && FNAmplifications.getInstance().getConfig().getBoolean("Enable-Mat-Gen-Broken-Drop", true);
-
-        if (base == null) {
-            FNAmplifications.getInstance().getConfigManager().initializeConfig(item.getItemId(), "tickrate" , tickRate, "material-gen-tickrate");
-            Utils.setLoreByConfigValue(this.getItem(), this.getId(), "tickrate", "ticks", "&6", " ticks", "material-gen-tickrate");
-            // the speed is set in machine-speed.yml of the Slimefun fork
-            SpeedHook.register(getId());
-        }
+        FNAmplifications.getInstance().getConfigManager().initializeConfig(item.getItemId(), "tickrate" , tickRate, "material-gen-tickrate");
+        Utils.setLoreByConfigValue(this.getItem(), this.getId(), "tickrate", "ticks", "&6", " ticks", "material-gen-tickrate");
+        // the speed is set in machine-speed.yml of the Slimefun fork
+        SpeedHook.register(getId());
 
         createPreset(this, getInventoryTitle(), blockMenuPreset -> {
             for (int i = 0; i < 9; i++) {
@@ -221,17 +191,16 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
             if(state instanceof InventoryHolder && (breakOverTime ? getGeneratorCondition().get(pos) > 0 : true)) {
                 Inventory inv = ((InventoryHolder) state).getInventory();
                 
-                if(hasSpace(inv)) {
+                if(inv.firstEmpty() != -1) {
                     double fastProduce = getGeneratorFastProduce().get(pos).getMultiplier() != 0 ? getGeneratorFastProduce().get(pos).getMultiplier() : 1;
                     int progress = getGeneratorProgress().getOrDefault(pos, 0);
                     int generatorCondition = getGeneratorCondition().getOrDefault(pos, 0);
-                    int tickRate = (int) (FNAmplifications.getInstance().getConfigManager().getCustomConfig("material-gen-tickrate").getInt(this.rateId + "." + "tickrate", 1) / fastProduce);
+                    int tickRate = (int) (FNAmplifications.getInstance().getConfigManager().getCustomConfig("material-gen-tickrate").getInt(this.getId() + "." + "tickrate", 1) / fastProduce);
 
                     if(invMenu.toInventory() != null && invMenu.hasViewer()) {
                         invMenu.replaceExistingItem(4, new CustomItemStack(Material.GREEN_STAINED_GLASS_PANE, "&aGenerating Material",
                                 "", "&bMaterial: " + this.materialName,
-                                "&bDefault Rate: " + "" + ChatColor.GREEN + FNAmplifications.getInstance().getConfigManager().getCustomConfig("material-gen-tickrate").getInt(this.rateId + "." + "tickrate") + " &aticks"
-                                        + (multiplier > 1 ? " &7(" + multiplier + " items per cycle)" : ""), "",
+                                "&bDefault Rate: " + "" + ChatColor.GREEN + FNAmplifications.getInstance().getConfigManager().getCustomConfig("material-gen-tickrate").getInt(this.getId() + "." + "tickrate") + " &aticks", "",
                                 "&2Progress: " + progress + "/" + tickRate, "",
                                 getGeneratorFastProduce().get(pos).getMultiplier() != 0 ? "&2Fast Produce Lifetime: " +
                                         getGeneratorFastProduce().get(pos).getCurrentLifetime() + "/" + getGeneratorFastProduce().get(pos).getMaxLifetime() : "&2Fast Produce: &cInactive"
@@ -246,7 +215,7 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
 
                     // if config tickrate is set to 0 then do 1 tick rate else use config value
                     // the ticks per product follow the speed of machine-speed.yml (Slimefun fork)
-                    if(progress >= SpeedHook.ticks(rateId, (tickRate == 0 ? 1 : tickRate))) {
+                    if(progress >= SpeedHook.ticks(getId(), (tickRate == 0 ? 1 : tickRate))) {
                         progress = 0;
                         
                         // if generator condition is greater than 0, check
@@ -257,7 +226,7 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
                             }
                         }
 
-                        output(inv);
+                        inv.addItem(this.item);
                     } else {
                         progress++;
                     }
@@ -295,44 +264,6 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
         }
     }
 
-    /** Whether the output has room for at least one more item. */
-    private boolean hasSpace(@Nonnull Inventory inv) {
-        if (multiplier <= 1) {
-            return inv.firstEmpty() != -1;
-        }
-        return space(inv) > 0;
-    }
-
-    /** How many items of the output still fit, counted up to the multiplier. */
-    private int space(@Nonnull Inventory inv) {
-        int space = 0;
-        for (ItemStack stack : inv.getStorageContents()) {
-            if (stack == null || stack.getType().isAir()) {
-                space += this.item.getMaxStackSize();
-            } else if (stack.isSimilar(this.item)) {
-                space += Math.max(0, stack.getMaxStackSize() - stack.getAmount());
-            }
-            if (space >= multiplier) {
-                return multiplier;
-            }
-        }
-        return space;
-    }
-
-    /** Puts the product of one cycle into the chest: one item, or as many as fit up to the multiplier. */
-    private void output(@Nonnull Inventory inv) {
-        if (multiplier <= 1) {
-            inv.addItem(this.item);
-            return;
-        }
-        int amount = space(inv);
-        if (amount > 0) {
-            ItemStack product = this.item.clone();
-            product.setAmount(amount);
-            inv.addItem(product);
-        }
-    }
-
     public void handleConditionBlockInterface(BlockMenu invMenu, int generatorCondition) {
         if(generatorCondition > 0) {
             if(generatorCondition > 75 && generatorCondition <= 100) {
@@ -357,25 +288,6 @@ public class CustomMaterialGenerator extends SlimefunItem implements InventoryBl
     @Nonnull
     public String getInventoryTitle() {
         return getItemName();
-    }
-
-    /** What the generator produces. */
-    @Nonnull
-    public final ItemStack getProduct() {
-        return item.clone();
-    }
-
-    public final String getMaterialName() {
-        return materialName;
-    }
-
-    public final int getMultiplier() {
-        return multiplier;
-    }
-
-    public final CustomMaterialGenerator setItem(@Nonnull ItemStack product) {
-        this.item = product.clone();
-        return this;
     }
 
     public final CustomMaterialGenerator setItem(@Nonnull Material material) {

@@ -26,7 +26,7 @@ public class RepairItem extends AbstractUpgrades {
 
     @Override
     public boolean upgradeMaterialGenerator(Block sfBlock, Player player, CustomMaterialGenerator matGen) {
-        if(!breakOverTime || !matGen.isBreakOverTime()) return false;
+        if(!breakOverTime) return false;
 
         int generatorCondition = Integer.parseInt(BlockStorage.getLocationInfo(sfBlock.getLocation(), "generator_status"));
         int addCondition = 20;

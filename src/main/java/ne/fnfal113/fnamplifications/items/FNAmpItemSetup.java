@@ -121,9 +121,6 @@ public final class FNAmpItemSetup {
 
             plugin.getServer().getPluginManager().registerEvents(new UpgradesListener(), plugin);
         }
-
-        // compressed generators and machines, they need the modules above
-        ne.fnfal113.fnamplifications.compressed.CompressedSetup.setup(FNAmplifications.getInstance());
     }
 
 }
