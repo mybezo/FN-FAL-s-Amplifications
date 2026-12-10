@@ -118,10 +118,12 @@ public final class FNAmpItemSetup {
         if(plugin.getConfig().getBoolean("Enable-Material-Generators", true)){
             RegisterMaterialGenerators.setup(sfPlugin);
             RegisterMaterialGeneratorUpgrades.setup(sfPlugin);      
-            ne.fnfal113.fnamplifications.compressed.CompressedSetup.setup(FNAmplifications.getInstance());
 
             plugin.getServer().getPluginManager().registerEvents(new UpgradesListener(), plugin);
         }
+
+        // compressed generators and machines, they need the modules above
+        ne.fnfal113.fnamplifications.compressed.CompressedSetup.setup(FNAmplifications.getInstance());
     }
 
 }

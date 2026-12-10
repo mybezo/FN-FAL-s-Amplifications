@@ -1,4 +1,4 @@
-# Compressed Material Generator settings
+# Compressed Generator and Machine settings
 # A compressed generator combines several material generators into one.
 # It runs at the speed of the original generator (its tick rate in material-gen-tickrate.yml),
 # and every cycle produces as many items as the multiplier, as long as they fit into the chest.
@@ -10,13 +10,17 @@
 #   x32 = 2 of the x16 generator
 #   x64 = 2 of the x32 generator
 #
-# Only the highest enabled multiplier is listed in the guide (FN Compressed Generators),
+# The compressed electric machines (FN Electric Compressor, Recycler, Ingot Condenser and Transformer) combine
+# several machines the same way: they process as many recipes at once as the multiplier. They need a Slimefun
+# with compressed machine support and use the same multipliers.
+#
+# Only the highest enabled multiplier is listed in the guide (FN Compressed Generators / Machines),
 # the lower multipliers are still craftable (click them in the recipe to view).
 #
 # Changes require a server restart.
 # Missing options are added automatically, existing values are kept.
 
-# Enable/disable all the compressed generators (off by default, set to true to turn them on)
+# Enable/disable all the compressed generators and machines (off by default, set to true to turn them on)
 enabled: false
 
 # Enable/disable each multiplier.
@@ -31,3 +35,7 @@ multipliers:
 # Enable/disable the compressed versions (all multipliers) of each generator.
 # The generators are added to this list automatically on the first start with the module on.
 generators: {}
+
+# Enable/disable the compressed versions (all multipliers) of each machine (tiers 1 to 3).
+# The machines are added to this list automatically on the first start with the module on.
+machines: {}
